@@ -1,0 +1,180 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  headline?: string;
+  description?: string;
+  placeholder?: string;
+  buttonLabel?: string;
+}
+
+const {
+  headline = "Find a location near you",
+  description = "Enter your zip code to find the nearest clinic",
+  placeholder = "Enter zip code",
+  buttonLabel = "Search"
+} = Astro.props;
+
+const locations = await getCollection('locations');
+const sortedLocations = locations.sort((a, b) => (a.data.order || 0) - (b.data.order || 0));
+---
+
+<section class="relative py-16 bg-white border-b border-slate-200" id="location-search">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+        {headline}
+      </h2>
+      {description && (
+        <p class="mt-2 text-slate-600">
+          {description}
+        </p>
+      )}
+    </div>
+
+    <!-- Search Form -->
+    <div class="max-w-xl mx-auto">
+      <form id="zip-search-form" class="flex gap-3">
+        <div class="flex-1 relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            id="zip-input"
+            name="zip"
+            placeholder={placeholder}
+            pattern="[0-9]{5}"
+            maxlength="5"
+            class="w-full pl-12 pr-4 py-4 border border-slate-300 rounded-xl text-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          />
+        </div>
+        <button 
+          type="submit"
+          class="px-8 py-4 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-colors flex items-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          {buttonLabel}
+        </button>
+      </form>
+
+      <!-- Quick city links -->
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <span class="text-sm text-slate-500">Popular locations:</span>
+        {sortedLocations.slice(0, 4).map((loc) => (
+          <button 
+            type="button"
+            class="city-quick-link text-sm text-primary-600 hover:text-primary-700 hover:underline"
+            data-city={loc.data.city}
+            data-zip={loc.data.zip}
+          >
+            {loc.data.city}, {loc.data.state}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Search Results (hidden by default) -->
+    <div id="search-results" class="mt-10 hidden">
+      <h3 class="text-lg font-semibold text-slate-900 mb-4">
+        Locations near <span id="search-zip" class="text-primary-600"></span>
+      </h3>
+      <div id="results-container" class="grid md:grid-cols-2 gap-6">
+        <!-- Results will be populated by JavaScript -->
+      </div>
+      <div id="no-results" class="hidden text-center py-8">
+        <p class="text-slate-600">No locations found near that zip code.</p>
+        <a href="/locations" class="text-primary-600 hover:underline mt-2 inline-block">
+          View all locations →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Embed location data for client-side filtering -->
+<script define:vars={{ locations: sortedLocations.map(l => ({ ...l.data, slug: l.slug })) }}>
+  const locationsData = locations;
+  
+  const form = document.getElementById('zip-search-form');
+  const zipInput = document.getElementById('zip-input');
+  const resultsSection = document.getElementById('search-results');
+  const resultsContainer = document.getElementById('results-container');
+  const noResults = document.getElementById('no-results');
+  const searchZipSpan = document.getElementById('search-zip');
+  const quickLinks = document.querySelectorAll('.city-quick-link');
+
+  // Simple distance approximation using zip code prefixes
+  function getZipDistance(zip1, zip2) {
+    if (!zip1 || !zip2) return 999;
+    const prefix1 = zip1.toString().substring(0, 3);
+    const prefix2 = zip2.toString().substring(0, 3);
+    return Math.abs(parseInt(prefix1) - parseInt(prefix2));
+  }
+
+  function searchLocations(zip) {
+    if (!zip || zip.length < 3) return;
+    
+    // Sort locations by approximate distance
+    const sorted = [...locationsData].sort((a, b) => {
+      return getZipDistance(zip, a.zip) - getZipDistance(zip, b.zip);
+    });
+
+    // Show results section
+    resultsSection.classList.remove('hidden');
+    searchZipSpan.textContent = zip;
+
+    // Filter to "nearby" locations (within ~100 zip code distance)
+    const nearby = sorted.filter(loc => getZipDistance(zip, loc.zip) < 100);
+
+    if (nearby.length === 0) {
+      resultsContainer.classList.add('hidden');
+      noResults.classList.remove('hidden');
+    } else {
+      noResults.classList.add('hidden');
+      resultsContainer.classList.remove('hidden');
+      
+      resultsContainer.innerHTML = nearby.slice(0, 4).map(loc => `
+        <a href="/locations/${loc.slug}" class="block bg-slate-50 rounded-xl p-6 hover:bg-slate-100 transition-colors">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 class="font-semibold text-slate-900">${loc.name}</h4>
+              <p class="text-sm text-slate-600 mt-1">${loc.address}</p>
+              <p class="text-sm text-slate-500">${loc.city}, ${loc.state} ${loc.zip}</p>
+              ${loc.acceptingNewPatients ? '<span class="inline-block mt-2 text-xs font-medium text-green-600 bg-green-100 px-2 py-0.5 rounded-full">Accepting new patients</span>' : ''}
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // Scroll to results
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    searchLocations(zipInput?.value);
+  });
+
+  quickLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const zip = link.getAttribute('data-zip');
+      if (zip && zipInput) {
+        zipInput.value = zip;
+        searchLocations(zip);
+      }
+    });
+  });
+</script>

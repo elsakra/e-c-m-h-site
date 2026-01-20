@@ -1,0 +1,75 @@
+{
+  "company": {
+    "name": "Emerald Coast Medical Housing",
+    "tagline": "Short Term Medical Provider, Student & Military Contractor Housing",
+    "description": "Affordable Medical Contract, Clinical Rotation and Contract Housing in Beautiful Fort Walton Beach. Located 3.3 miles from Fort Walton Beach Medical Center, 13 miles to Twin City Hospital and 15 miles from the Manor in Blue Water Bay. Additionally we are located just 6 miles from Hurlburt Field and Eglin Airforce Base!",
+    "phone": null,
+    "email": null,
+    "address": "Fort Walton Beach, Florida",
+    "hours": null
+  },
+  "branding": {
+    "logo": "https://res.cloudinary.com/dil14r8je/image/upload/v1768941777/auto-site-builder/E-C-M-H/image_0.png",
+    "primaryColor": "#1e40af",
+    "secondaryColor": null
+  },
+  "hero": {
+    "headline": "Welcome Home to the Emerald Coast of Florida",
+    "subheadline": "Affordable Medical Contract, Clinical Rotation and Contract Housing in Beautiful Fort Walton Beach",
+    "cta": {
+      "label": "Contact Us",
+      "href": "/contact"
+    },
+    "secondaryCta": null,
+    "backgroundImage": "https://plus.unsplash.com/premium_photo-1764702360407-283c0bbef15d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMjA3fDB8MXxzZWFyY2h8MXx8bWVkaWNhbCUyMG9mZmljZSUyMGNsZWFufGVufDB8MHx8fDE3Njg5NDE4NTB8MA&ixlib=rb-4.1.0&q=80&w=1080"
+  },
+  "sections": {
+    "about": {
+      "headline": "Location is Everything",
+      "content": "A short commute time makes any travel contract more enjoyable! This beautiful property is located 3.3 miles from Fort Walton Beach Medical Center, 13 miles to Twin City Hospital and 15 miles from the Manor in Blue Water Bay. Additionally we are located just 6 miles from Hurlburt Field and Eglin Airforce Base!",
+      "image": "https://res.cloudinary.com/dil14r8je/image/upload/v1768941773/auto-site-builder/E-C-M-H/image_2.jpg"
+    },
+    "services": {
+      "headline": "Our Services"
+    },
+    "team": {
+      "headline": "Our Team"
+    },
+    "testimonials": {
+      "headline": "What Our Guests Have to Say"
+    },
+    "contact": {
+      "headline": "Contact Us"
+    }
+  },
+  "navigation": {
+    "items": [
+      {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "FAQ",
+        "href": "/faq"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      }
+    ],
+    "ctaButton": {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  },
+  "footer": {
+    "copyright": "© 2024 Emerald Coast Medical Housing. All rights reserved.",
+    "socialLinks": {
+      "facebook": null
+    }
+  },
+  "seo": {
+    "title": "Emerald Coast Medical Housing - Home",
+    "description": null
+  }
+}
